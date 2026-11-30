@@ -1,10 +1,11 @@
 import { http, request } from "./client";
-import type { Student, StudentCreate, StudentUpdate } from "./types";
+import type { Student, StudentCreate, StudentDetail, StudentUpdate } from "./types";
 
 export const studentsApi = {
   list: () => http.get<Student[]>("/students/"),
   me: () => http.get<Student>("/students/me"),
-  get: (id: number) => http.get<Student>(`/students/${id}`),
+  /** Карточка студента: группа с расписанием, контракты с платежами (только админ) */
+  get: (id: number) => http.get<StudentDetail>(`/students/${id}`),
   create: (data: StudentCreate) => http.post<Student>("/students/", data),
   /** Перевод в другую группу и/или смена номера (история переводов пишется на сервере) */
   update: (id: number, data: StudentUpdate) => http.patch<Student>(`/students/${id}`, data),

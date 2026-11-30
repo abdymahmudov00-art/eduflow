@@ -92,6 +92,18 @@ export interface Student {
   group_history: GroupHistoryItem[];
 }
 
+/** Контракт в карточке студента — вместе с платежами (у каждого платежа есть allocations) */
+export interface ContractWithPayments extends Contract {
+  payments: Payment[];
+}
+
+/** GET /students/{id}: старые поля + текущая группа с расписанием и контракты с платежами */
+export interface StudentDetail extends Student {
+  /** null — студент без группы */
+  group: Group | null;
+  contracts: ContractWithPayments[];
+}
+
 export interface StudentCreate {
   username: string;
   password: string;

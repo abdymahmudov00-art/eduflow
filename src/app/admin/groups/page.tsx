@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import GroupForm from "@/components/page/admin/group-form/GroupForm";
+import GroupStudents from "@/components/page/admin/group-students/GroupStudents";
 import ScheduleManager from "@/components/page/admin/schedule-manager/ScheduleManager";
 import Alert from "@/components/ui/alert/Alert";
 import AsyncState from "@/components/ui/async-state/AsyncState";
@@ -31,6 +32,8 @@ export default function GroupsPage() {
   // id, а не объект: после изменения расписания окно берёт свежую группу из data
   const [scheduleGroupId, setScheduleGroupId] = useState<number | null>(null);
   const scheduleGroup = data?.groups.find((g) => g.id === scheduleGroupId) ?? null;
+  // Группа, чьих студентов смотрим (клик по строке)
+  const [studentsGroup, setStudentsGroup] = useState<Group | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -74,6 +77,8 @@ export default function GroupsPage() {
           rows={data?.groups ?? []}
           rowKey={(g) => g.id}
           emptyText="Групп пока нет"
+          onRowClick={setStudentsGroup}
+          rowLabel={(g) => `Студенты группы ${g.name}`}
           columns={[
             { key: "name", header: "Группа", render: (g) => <strong>{g.name}</strong> },
             { key: "course", header: "Курс", render: (g) => g.course_name },
@@ -93,6 +98,7 @@ export default function GroupsPage() {
               render: (g) => (
                 <ActionMenu
                   items={[
+                    { label: "Студенты", icon: "users", onClick: () => setStudentsGroup(g) },
                     { label: "Расписание", icon: "calendar", onClick: () => setScheduleGroupId(g.id) },
                     { label: "Изменить", icon: "edit", onClick: () => setEditing(g) },
                     { label: "Удалить", icon: "trash", danger: true, onClick: () => setDeleting(g) },
@@ -103,6 +109,15 @@ export default function GroupsPage() {
           ]}
         />
       </AsyncState>
+
+      <Modal
+        open={studentsGroup !== null}
+        title={studentsGroup ? `Студенты · ${studentsGroup.name}` : ""}
+        onClose={() => setStudentsGroup(null)}
+        width={760}
+      >
+        {studentsGroup && <GroupStudents key={studentsGroup.id} group={studentsGroup} />}
+      </Modal>
 
       <Modal open={creating} title="Новая группа" onClose={() => setCreating(false)}>
         <GroupForm

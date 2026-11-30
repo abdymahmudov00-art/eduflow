@@ -43,3 +43,17 @@
   text-align: center;
   color: var(--color-muted);
 }
+
+/* Строка, которая открывается по клику */
+.clickable {
+  cursor: pointer;
+}
+
+.table tbody tr.clickable:hover td {
+  background: var(--color-primary-soft);
+}
+
+.clickable:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}

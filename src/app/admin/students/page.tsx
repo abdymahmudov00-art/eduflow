@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ReviewPanel from "@/components/page/admin/review-panel/ReviewPanel";
 import StudentForm from "@/components/page/admin/student-form/StudentForm";
@@ -59,6 +60,7 @@ function StudentCaption({ student }: { student: Student }) {
 }
 
 export default function StudentsPage() {
+  const router = useRouter();
   const { data, loading, error, reload } = useFetch(loadStudents);
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
@@ -163,6 +165,8 @@ export default function StudentsPage() {
           rows={rows}
           rowKey={(s) => s.id}
           emptyText={query ? "Никого не нашли" : EMPTY_TEXT[filter]}
+          onRowClick={(s) => router.push(`/admin/students/${s.id}`)}
+          rowLabel={(s) => `Открыть карточку: ${fullName(s.personal_info)}`}
           columns={[
             { key: "number", header: "Номер", render: (s) => s.student_number },
             { key: "name", header: "ФИО", render: (s) => <strong>{fullName(s.personal_info)}</strong> },
@@ -195,6 +199,7 @@ export default function StudentsPage() {
               render: (s) => (
                 <ActionMenu
                   items={[
+                    { label: "Карточка", icon: "user", onClick: () => router.push(`/admin/students/${s.id}`) },
                     { label: "Анкета", icon: "idcard", onClick: () => setProfileId(s.id) },
                     { label: "Сменить группу", icon: "layers", onClick: () => setTransferId(s.id) },
                     { label: "Удалить", icon: "trash", danger: true, onClick: () => setDeleting(s) },
